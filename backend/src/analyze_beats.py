@@ -2,6 +2,10 @@ import librosa
 import json
 import numpy as np
 import subprocess
+import pickle
+import os
+
+MODEL_PATH = "models/score_regressor.pkl"
 
 def calculate_angle(a, b, c):
     """Returns the angle at point b, formed by points a-b-c, in degrees"""
@@ -16,6 +20,22 @@ def calculate_angle(a, b, c):
     angle = np.arccos(np.clip(cosine_angle, -1.0, 1.0))
 
     return np.degrees(angle)
+
+def predict_overall_score(results: dict) -> float:
+    if not os.path.exists(MODEL_PATH):
+        return round((results["bounce_score"] * 0.7) + (results["lock_score"] * 0.3), 1)
+
+    with open(MODEL_PATH, "rb") as f:
+        bundle = pickle.load(f)
+
+    model = bundle["model"]
+    scaler = bundle["scaler"]
+    features = bundle["features"]
+
+    X = [[results[f] for f in features]]
+    X_scaled = scaler.transform(X)
+    score = model.predict(X_scaled)[0]
+    return round(float(np.clip(score, 0, 100)), 1)
 
 def run_analysis(video_path: str, landmarks_path: str) -> dict:
     audio_path = video_path.replace(".mp4", "_audio.wav")
@@ -69,12 +89,17 @@ def run_analysis(video_path: str, landmarks_path: str) -> dict:
     max_expected_std = 0.06
     bounce_score_100 = min(bounce_variance / max_expected_std * 100, 100)
 
-    return {
-        "tempo_bpm": float(tempo[0]),
+    scores = {
         "bounce_score": round(float(bounce_score_100), 1),
+        "lock_score": round(float(lock_score_100), 1),
         "bounce_std": round(float(bounce_variance), 4),
+        "tempo_bpm": float(tempo[0]),
         "beats_analyzed": len(beat_times),
-        "lock_score": round(float(lock_score_100), 1)
+    }
+
+    return {
+        **scores,
+        "overall_score": predict_overall_score(scores),
     }
 
 if __name__ == "__main__":

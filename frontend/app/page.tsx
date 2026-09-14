@@ -7,6 +7,7 @@ type Results = {
   bounce_score: number;
   lock_score: number;
   beats_analyzed: number;
+  overall_score: number;
 };
 
 type Status = "idle" | "uploading" | "processing" | "complete" | "error";
@@ -57,8 +58,7 @@ export default function Home() {
     }
   }
 
-  const overall =
-    results ? Math.round((results.bounce_score + results.lock_score) / 2) : null;
+  const overall = results ? results.overall_score : null;
 
   function getTag(score: number) {
     if (score >= 70) return { label: "fire 🔥", color: "#ed93b1" };
@@ -80,7 +80,6 @@ export default function Home() {
     >
       <div style={{ width: "100%", maxWidth: "480px" }}>
 
-        {/* header */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <h1 style={{ fontSize: "2rem", fontWeight: 500, color: "#fff", margin: 0 }}>
             <span style={{ color: "#ed93b1" }}>Dance</span>{" "}
@@ -92,7 +91,6 @@ export default function Home() {
           </p>
         </div>
 
-        {/* upload zone */}
         <div
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
@@ -129,7 +127,6 @@ export default function Home() {
           />
         </div>
 
-        {/* analyze button */}
         <button
           onClick={analyze}
           disabled={!file || status === "uploading" || status === "processing"}
@@ -151,7 +148,6 @@ export default function Home() {
           {status === "uploading" ? "uploading..." : status === "processing" ? "analyzing..." : "analyze performance ↗"}
         </button>
 
-        {/* status */}
         {(status === "uploading" || status === "processing") && (
           <div style={{
             display: "flex", alignItems: "center", gap: "10px",
@@ -169,12 +165,10 @@ export default function Home() {
           </div>
         )}
 
-        {/* error */}
         {status === "error" && (
           <p style={{ color: "#f09595", fontSize: "13px", marginBottom: "1rem" }}>{errorMsg}</p>
         )}
 
-        {/* results */}
         {results && (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "12px" }}>
@@ -207,7 +201,6 @@ export default function Home() {
               ))}
             </div>
 
-            {/* overall */}
             {overall !== null && (
               <div style={{
                 borderRadius: "14px", padding: "1.5rem",
