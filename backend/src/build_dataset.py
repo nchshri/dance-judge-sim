@@ -28,7 +28,7 @@ print(f"Found {len(videos)} videos to process")
 fieldnames = [
     "filename", "tempo_bpm", "bounce_score", "lock_score",
     "bounce_std", "freeze_ratio", "beat_alignment",
-    "beats_analyzed", "movement_peaks", "fps",
+    "beats_analyzed", "alignment_windows", "fps",
     "overall_score", "human_score",
 ]
 

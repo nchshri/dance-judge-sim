@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-10: Fix beat alignment always coming out as 0
+
+### Problem
+`beat_alignment` was exactly 0 for 7 of 17 videos, and it correlated negatively with the human scores. The peak-phase measure was close to chance for almost every video, and its chance correction then rounded it down to 0. One tight cluster of phases across the whole clip gets broken by camera cuts, pose jumps between dancers, sections with no dancing, and slow drift in the beat grid. Audio/video sync was checked and is fine.
+
+### `backend/src/analyze_beats.py`
+- `beat_alignment` now uses whole-body speed as a continuous signal and measures, in 8-beat windows, how much of it repeats with the beat or half-beat. It compares that with the same measure on beat grids 7–20% off tempo. The value is log₂ of that ratio: 0 = no better than chance, positive = movement follows the beat.
+- Test without labels: run each video against its own song's beats and against other videos' beats. The new measure separates them better (AUC 0.73 vs 0.65), and it no longer gives exact zeros.
+- `movement_peaks` is replaced by `alignment_windows` (number of 8-beat windows used). Clips with only a few windows give noisy values.
+
+### `backend/src/build_dataset.py`
+- Writes `alignment_windows` instead of `movement_peaks`.
+
+### Still to do
+- Rebuild `labels.csv` and retrain once the new labels are in. The saved model was trained on the old `beat_alignment` values.
+- The landmark files only have shoulders, hips and knees. Adding wrists, elbows, ankles and head in `extract_pose.py`, then re-extracting, would probably help most, since popping and locking hits are mostly arm moves.
+
 ## 2026-12-10: Rework beat analysis features and make model training more reliable
 
 ### `backend/src/analyze_beats.py`
