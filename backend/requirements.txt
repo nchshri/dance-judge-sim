@@ -1,0 +1,13 @@
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+celery==5.3.6
+redis==5.3.1
+mediapipe==0.10.32
+opencv-python==4.13.0.92
+librosa==0.11.0
+numpy==2.4.3
+scipy==1.17.1
+pandas==2.3.2
+scikit-learn==1.8.0
+yt-dlp==2026.6.9

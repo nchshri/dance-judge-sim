@@ -3,3 +3,7 @@ backend/uploads/
 
 # Downloaded and converted tracking models
 backend/models/yolo*
+
+# Python environments
+.venv*/
+venv/
