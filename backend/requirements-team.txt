@@ -1,0 +1,6 @@
+# For src/track_team.py and src/team_sync.py. Keep in its own environment.
+ultralytics==8.4.250
+openvino
+lap
+scipy
+opencv-python
