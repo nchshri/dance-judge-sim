@@ -1,0 +1,5 @@
+# Uploaded videos and everything extracted from them
+backend/uploads/
+
+# Downloaded and converted tracking models
+backend/models/yolo*

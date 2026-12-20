@@ -57,8 +57,12 @@ async def analyze_video_sync(file: UploadFile = File(...)):
 def get_results(task_id: str):
     task = analyze_video_task.AsyncResult(task_id)
     if task.state == "PENDING":
-        return {"status": "processing"}
+        return {"status": "processing", "progress": None}
+    elif task.state == "PROGRESS":
+        return {"status": "processing", "progress": task.info}
     elif task.state == "SUCCESS":
         return {"status": "complete", "results": task.result}
+    elif task.state in ("FAILURE", "REVOKED"):
+        return {"status": "failed", "error": str(task.result)}
     else:
-        return {"status": task.state}
+        return {"status": "processing", "progress": None}
